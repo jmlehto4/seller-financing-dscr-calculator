@@ -1,0 +1,1003 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Seller Financing and DSCR Refinance Calculator</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:wght@500;600;700&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600;700&display=swap">
+<style>
+  /* Deal inputs, DSCR refinance check, sensitivity charts. */
+  :root {
+    --bg: #FBFCFA;
+    --surface: #FFFFFF;
+    --surface-sunken: #F0F3EF;
+    --border: #DDE3DC;
+    --fg: #15241C;
+    --fg-muted: #5B6960;
+    --accent: #1B6B52;
+    --accent-soft: #D9ECE3;
+    --warm: #B8762A;
+    --warm-soft: #F3E6D2;
+    --neg: #AD4435;
+    --neg-soft: #F6E1DC;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0E1512;
+      --surface: #161F1A;
+      --surface-sunken: #121A16;
+      --border: #26332C;
+      --fg: #EAF0EC;
+      --fg-muted: #93A399;
+      --accent: #4FB58C;
+      --accent-soft: #1A3329;
+      --warm: #E0A857;
+      --warm-soft: #3A2E18;
+      --neg: #E2887A;
+      --neg-soft: #3A2019;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0E1512;
+    --surface: #161F1A;
+    --surface-sunken: #121A16;
+    --border: #26332C;
+    --fg: #EAF0EC;
+    --fg-muted: #93A399;
+    --accent: #4FB58C;
+    --accent-soft: #1A3329;
+    --warm: #E0A857;
+    --warm-soft: #3A2E18;
+    --neg: #E2887A;
+    --neg-soft: #3A2019;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: "Work Sans", -apple-system, sans-serif;
+    margin: 0;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 28px;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+
+  h1 {
+    font-family: "Newsreader", Georgia, serif;
+    font-weight: 600;
+    font-size: clamp(22px, 4vw, 30px);
+    margin: 0 0 2px 0;
+    text-wrap: balance;
+  }
+  .sub { color: var(--fg-muted); font-size: 13.5px; margin: 0 0 6px 0; max-width: 62ch; }
+  h2.section {
+    font-family: "Newsreader", Georgia, serif;
+    font-weight: 600;
+    font-size: 19px;
+    margin: 2px 0 0 0;
+  }
+  p.section-sub { color: var(--fg-muted); font-size: 13px; margin: 2px 0 0 0; max-width: 62ch; }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+  }
+
+  .slider-row { display: flex; flex-direction: column; gap: 4px; margin-bottom: 18px; }
+  .slider-row:last-child { margin-bottom: 0; }
+  .slider-label-line { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .slider-label-line label { font-size: 13px; font-weight: 600; color: var(--fg-muted); letter-spacing: 0.02em; text-transform: uppercase; }
+  .slider-value {
+    font-family: "IBM Plex Mono", monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--fg);
+  }
+  input[type=range] {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 6px; border-radius: 99px;
+    background: var(--surface-sunken);
+    outline: none; margin: 6px 0 2px 0;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%;
+    background: var(--accent); border: 3px solid var(--surface);
+    box-shadow: 0 0 0 1px var(--border); cursor: pointer;
+  }
+  input[type=range]::-moz-range-thumb {
+    width: 20px; height: 20px; border-radius: 50%;
+    background: var(--accent); border: 3px solid var(--surface);
+    box-shadow: 0 0 0 1px var(--border); cursor: pointer;
+  }
+  input[type=range].refi-slider::-webkit-slider-thumb { background: var(--warm); }
+  input[type=range].refi-slider::-moz-range-thumb { background: var(--warm); }
+  .range-ticks { display: flex; justify-content: space-between; font-size: 11px; color: var(--fg-muted); font-family: "IBM Plex Mono", monospace; }
+  .coc-dollar { font-size: 12px; color: var(--fg-muted); margin-top: 4px; font-family: "IBM Plex Mono", monospace; font-variant-numeric: tabular-nums; }
+
+  .toggle-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding-top: 16px; margin-top: 4px; border-top: 1px solid var(--border);
+  }
+  .toggle-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+  .toggle-text .t { font-size: 13.5px; font-weight: 600; }
+  .toggle-text .d { font-size: 12px; color: var(--fg-muted); }
+  .switch { position: relative; width: 44px; height: 26px; flex-shrink: 0; }
+  .switch input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+  .switch .track { position: absolute; inset: 0; background: var(--surface-sunken); border: 1px solid var(--border); border-radius: 99px; transition: background 0.15s; }
+  .switch .knob { position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: var(--surface); box-shadow: 0 1px 2px rgba(0,0,0,0.25); transition: transform 0.15s; }
+  .switch input:checked ~ .track { background: var(--accent); border-color: var(--accent); }
+  .switch input:checked ~ .knob { transform: translateX(18px); background: var(--surface); }
+  .switch.warm input:checked ~ .track { background: var(--warm); border-color: var(--warm); }
+
+  .headline { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; padding: 20px 16px 22px 16px; }
+  .headline-label { font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--fg-muted); font-weight: 600; }
+  .headline-value { font-family: "IBM Plex Mono", monospace; font-variant-numeric: tabular-nums; font-size: clamp(36px, 9vw, 52px); font-weight: 700; line-height: 1.05; }
+  .headline-value.pos { color: var(--accent); }
+  .headline-value.neg { color: var(--neg); }
+  .headline-note { font-size: 12px; color: var(--fg-muted); margin-top: 2px; }
+  .copy-btn {
+    margin-top: 14px; padding: 9px 18px; border-radius: 99px; border: 1px solid var(--border);
+    background: var(--surface-sunken); color: var(--fg);
+    font-family: "Work Sans", -apple-system, sans-serif; font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: background 0.15s, border-color 0.15s;
+  }
+  .copy-btn:hover { background: var(--accent-soft); border-color: var(--accent); }
+  .copy-btn:active { transform: translateY(1px); }
+
+  .dscr-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: "IBM Plex Mono", monospace; font-weight: 700; font-size: 13px;
+    padding: 5px 12px; border-radius: 99px; margin-top: 10px;
+  }
+  .dscr-badge.good { background: var(--accent-soft); color: var(--accent); }
+  .dscr-badge.caution { background: var(--warm-soft); color: var(--warm); }
+  .dscr-badge.bad { background: var(--neg-soft); color: var(--neg); }
+  .dscr-badge .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+  .stat-tile { background: var(--surface-sunken); border-radius: 10px; padding: 10px 12px; min-width: 0; }
+  .stat-tile .k { font-size: 11px; color: var(--fg-muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 3px; }
+  .stat-tile .v { font-family: "IBM Plex Mono", monospace; font-variant-numeric: tabular-nums; font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .stat-tile .v.neg { color: var(--neg); }
+  .stat-tile .v.warn { color: var(--warm); }
+  .stat-tile .v.pos-accent { color: var(--accent); }
+  .stat-tile.refi { background: var(--warm-soft); }
+
+  .chart-title { font-size: 14px; font-weight: 600; margin: 0 0 2px 0; }
+  .chart-sub { font-size: 12px; color: var(--fg-muted); margin: 0 0 10px 0; }
+  svg.chart { width: 100%; height: auto; display: block; overflow: visible; }
+  .axis-label { font-size: 10.5px; fill: var(--fg-muted); font-family: "IBM Plex Mono", monospace; }
+  .grid-line { stroke: var(--border); stroke-width: 1; }
+  .zero-line { stroke: var(--fg-muted); stroke-width: 1; stroke-dasharray: 3 3; }
+  .curve-pos { fill: none; stroke: var(--accent); stroke-width: 2.25; }
+  .curve-dscr { fill: none; stroke: var(--warm); stroke-width: 2.25; }
+  .curve-neg-fill { fill: var(--neg-soft); }
+  .curve-pos-fill { fill: var(--accent-soft); }
+  .curve-dscr-fill { fill: var(--warm-soft); }
+  .marker-dot { fill: var(--surface); stroke-width: 2.5; }
+  .marker-line { stroke-width: 1.5; stroke-dasharray: 4 3; }
+
+  details.assumptions { font-size: 12.5px; color: var(--fg-muted); }
+  details.assumptions summary { cursor: pointer; font-weight: 600; color: var(--fg); padding: 2px 0; }
+  details.assumptions ul { margin: 8px 0 0 0; padding-left: 18px; line-height: 1.6; }
+  details.assumptions li { margin-bottom: 2px; }
+
+  @media (max-width: 480px) { .stat-grid { grid-template-columns: repeat(2, 1fr); } }
+</style>
+
+<div class="wrap">
+
+  <div>
+    <h1>Seller Financing and DSCR Refinance Calculator</h1>
+    <p class="sub">Structure a seller-financed rental sale, then test whether the buyer can refinance the balloon into a DSCR loan. All default numbers are illustrative.</p>
+  </div>
+
+  <div class="panel">
+    <div class="slider-row">
+      <div class="slider-label-line"><label for="price">Purchase price</label><span class="slider-value" id="priceVal">$1,000,000</span></div>
+      <input type="range" id="price" min="800000" max="1200000" step="1000" value="1000000" aria-label="price">
+      <div class="range-ticks"><span>$800k</span><span>$1.2M</span></div>
+    </div>
+
+    <div class="slider-row">
+      <div class="slider-label-line"><label for="down">Down payment</label><span class="slider-value" id="downVal">$200,000</span></div>
+      <input type="range" id="down" min="50000" max="400000" step="1000" value="200000" aria-label="down">
+      <div class="range-ticks"><span>$50k</span><span>$400k</span></div>
+    </div>
+
+    <div class="slider-row">
+      <div class="slider-label-line"><label for="currentNoi">Current NOI (sizes the buyer note)</label><span class="slider-value" id="currentNoiVal">$70,000</span></div>
+      <input type="range" id="currentNoi" min="40000" max="100000" step="100" value="70000" aria-label="currentNoi">
+      <div class="range-ticks"><span>$40k</span><span>$100k</span></div>
+      <div class="coc-dollar">Drives the rate solved for the buyer's target cash-on-cash.</div>
+    </div>
+
+    <div class="slider-row">
+      <div class="slider-label-line"><label for="futureNoi">Future / pro forma NOI</label><span class="slider-value" id="futureNoiVal">$85,000</span></div>
+      <input type="range" id="futureNoi" min="55000" max="120000" step="100" value="85000" aria-label="futureNoi">
+      <div class="range-ticks"><span>$55k</span><span>$120k</span></div>
+      <div class="coc-dollar">Used only for the DSCR refinance check.</div>
+    </div>
+
+    <div class="slider-row">
+      <div class="slider-label-line"><label for="coc">Buyer's target cash-on-cash</label><span class="slider-value" id="cocVal">8.0%</span></div>
+      <input type="range" id="coc" min="0" max="20" step="0.5" value="8">
+      <div class="range-ticks"><span>0%</span><span>20%</span></div>
+      <div class="coc-dollar" id="cocDollar">—</div>
+    </div>
+
+    <div class="slider-row">
+      <div class="slider-label-line"><label for="balloon">Balloon term</label><span class="slider-value" id="balloonVal">1.5 years</span></div>
+      <input type="range" id="balloon" min="1" max="5" step="0.25" value="1.5">
+      <div class="range-ticks"><span>1 year</span><span>5 years</span></div>
+    </div>
+
+    <div class="toggle-row">
+      <div class="toggle-text"><span class="t">Buyer's note is interest-only</span><span class="d">No principal is retired before the balloon, regardless of the amortization toggle below</span></div>
+      <label class="switch"><input type="checkbox" id="ioToggle"><span class="track"></span><span class="knob"></span></label>
+    </div>
+
+    <div class="toggle-row">
+      <div class="toggle-text"><span class="t">Buyer's note amortizes over 40 years instead of 30</span><span class="d">Only matters when the note isn't interest-only; the longer schedule lowers the buyer's payment but leaves a bigger balance at the balloon</span></div>
+      <label class="switch"><input type="checkbox" id="amYearsToggle"><span class="track"></span><span class="knob"></span></label>
+    </div>
+
+    <div class="toggle-row">
+      <div class="toggle-text"><span class="t">Seller covers half of closing costs</span><span class="d">Credits half the buyer's closing costs against your down payment proceeds</span></div>
+      <label class="switch"><input type="checkbox" id="creditToggle"><span class="track"></span><span class="knob"></span></label>
+    </div>
+
+    <div class="toggle-row">
+      <div class="toggle-text"><span class="t">Count buyer's $25,000 improvement budget</span><span class="d">Adds it to their cash-invested basis, lowering the rate needed to hit their CoC target</span></div>
+      <label class="switch"><input type="checkbox" id="acqToggle"><span class="track"></span><span class="knob"></span></label>
+    </div>
+
+    <div class="toggle-row">
+      <div class="toggle-text"><span class="t">Keep the down payment as cash instead of refinancing your note</span><span class="d">Off: the down payment pays down your own note balance. On: you pocket it at closing and your note stays at its full balance and payment.</span></div>
+      <label class="switch"><input type="checkbox" id="keepDownToggle"><span class="track"></span><span class="knob"></span></label>
+    </div>
+  </div>
+
+  <div class="panel" id="extPanel1">
+    <div class="toggle-row" style="padding-top:0;margin-top:0;border-top:none;">
+      <div class="toggle-text"><span class="t">Extension 1 — past the balloon</span><span class="d">A contingent extension at a stepped-up rate, plus an upfront fee on the balance — pick 6 or 12 months below</span></div>
+      <label class="switch"><input type="checkbox" id="ext1Toggle"><span class="track"></span><span class="knob"></span></label>
+    </div>
+    <div id="ext1Controls" hidden style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:18px;">
+      <div class="toggle-row" style="padding-top:0;margin-top:0;border-top:none;">
+        <div class="toggle-text"><span class="t">This extension is interest-only</span><span class="d">Toggle off to let the buyer retire a little principal during it</span></div>
+        <label class="switch"><input type="checkbox" id="ext1Io" checked><span class="track"></span><span class="knob"></span></label>
+      </div>
+      <div class="toggle-row" style="padding-top:0;margin-top:0;border-top:none;">
+        <div class="toggle-text"><span class="t">This extension is 6 months</span><span class="d">Instead of a full 12 months</span></div>
+        <label class="switch"><input type="checkbox" id="ext1Half"><span class="track"></span><span class="knob"></span></label>
+      </div>
+      <div class="slider-row" style="margin-bottom:0;">
+        <div class="slider-label-line"><label for="ext1Rate">Rate</label><span class="slider-value" id="ext1RateVal">4.5%</span></div>
+        <input type="range" id="ext1Rate" min="3" max="8" step="0.1" value="4.5">
+        <div class="range-ticks"><span>3%</span><span>8%</span></div>
+      </div>
+      <div class="slider-row" style="margin-bottom:0;">
+        <div class="slider-label-line"><label for="ext1Fee">Upfront fee (% of balance)</label><span class="slider-value" id="ext1FeeVal">0.5%</span></div>
+        <input type="range" id="ext1Fee" min="0" max="2.5" step="0.25" value="0.5">
+        <div class="range-ticks"><span>0%</span><span>2.5%</span></div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-tile"><div class="k">Payment</div><div class="v" id="ext1Pmt">—</div></div>
+        <div class="stat-tile"><div class="k">Fee ($)</div><div class="v" id="ext1FeeDollar">—</div></div>
+        <div class="stat-tile"><div class="k">Buyer's CoC this stage (ann.)</div><div class="v" id="ext1Coc">—</div></div>
+        <div class="stat-tile"><div class="k">Your position if it stops here</div><div class="v" id="ext1Aftertax">—</div></div>
+        <div class="stat-tile"><div class="k">Cash-equivalent price</div><div class="v" id="ext1CashEquiv">—</div></div>
+        <div class="stat-tile"><div class="k">Your debt at this point</div><div class="v" id="ext1Debt">—</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" id="extPanel2" hidden>
+    <div class="toggle-row" style="padding-top:0;margin-top:0;border-top:none;">
+      <div class="toggle-text"><span class="t">Extension 2 — one more stage</span><span class="d">Only available if Extension 1 is granted first</span></div>
+      <label class="switch"><input type="checkbox" id="ext2Toggle"><span class="track"></span><span class="knob"></span></label>
+    </div>
+    <div id="ext2Controls" hidden style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:18px;">
+      <div class="toggle-row" style="padding-top:0;margin-top:0;border-top:none;">
+        <div class="toggle-text"><span class="t">This extension is interest-only</span><span class="d">Toggle off to let the buyer retire a little principal during it</span></div>
+        <label class="switch"><input type="checkbox" id="ext2Io" checked><span class="track"></span><span class="knob"></span></label>
+      </div>
+      <div class="toggle-row" style="padding-top:0;margin-top:0;border-top:none;">
+        <div class="toggle-text"><span class="t">This extension is 6 months</span><span class="d">Instead of a full 12 months</span></div>
+        <label class="switch"><input type="checkbox" id="ext2Half"><span class="track"></span><span class="knob"></span></label>
+      </div>
+      <div class="slider-row" style="margin-bottom:0;">
+        <div class="slider-label-line"><label for="ext2Rate">Rate</label><span class="slider-value" id="ext2RateVal">5.0%</span></div>
+        <input type="range" id="ext2Rate" min="3" max="8" step="0.1" value="5">
+        <div class="range-ticks"><span>3%</span><span>8%</span></div>
+      </div>
+      <div class="slider-row" style="margin-bottom:0;">
+        <div class="slider-label-line"><label for="ext2Fee">Upfront fee (% of balance)</label><span class="slider-value" id="ext2FeeVal">1.0%</span></div>
+        <input type="range" id="ext2Fee" min="0" max="2.5" step="0.25" value="1">
+        <div class="range-ticks"><span>0%</span><span>2.5%</span></div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-tile"><div class="k">Payment</div><div class="v" id="ext2Pmt">—</div></div>
+        <div class="stat-tile"><div class="k">Fee ($)</div><div class="v" id="ext2FeeDollar">—</div></div>
+        <div class="stat-tile"><div class="k">Buyer's CoC this stage (ann.)</div><div class="v" id="ext2Coc">—</div></div>
+        <div class="stat-tile"><div class="k">Your position if it stops here</div><div class="v" id="ext2Aftertax">—</div></div>
+        <div class="stat-tile"><div class="k">Cash-equivalent price</div><div class="v" id="ext2CashEquiv">—</div></div>
+        <div class="stat-tile"><div class="k">Your debt at this point</div><div class="v" id="ext2Debt">—</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" id="extPanel3" hidden>
+    <div class="toggle-row" style="padding-top:0;margin-top:0;border-top:none;">
+      <div class="toggle-text"><span class="t">Extension 3 — one more stage</span><span class="d">Only available if Extension 2 is granted first</span></div>
+      <label class="switch"><input type="checkbox" id="ext3Toggle"><span class="track"></span><span class="knob"></span></label>
+    </div>
+    <div id="ext3Controls" hidden style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:18px;">
+      <div class="toggle-row" style="padding-top:0;margin-top:0;border-top:none;">
+        <div class="toggle-text"><span class="t">This extension is interest-only</span><span class="d">Toggle off to let the buyer retire a little principal during it</span></div>
+        <label class="switch"><input type="checkbox" id="ext3Io" checked><span class="track"></span><span class="knob"></span></label>
+      </div>
+      <div class="toggle-row" style="padding-top:0;margin-top:0;border-top:none;">
+        <div class="toggle-text"><span class="t">This extension is 6 months</span><span class="d">Instead of a full 12 months</span></div>
+        <label class="switch"><input type="checkbox" id="ext3Half"><span class="track"></span><span class="knob"></span></label>
+      </div>
+      <div class="slider-row" style="margin-bottom:0;">
+        <div class="slider-label-line"><label for="ext3Rate">Rate</label><span class="slider-value" id="ext3RateVal">5.5%</span></div>
+        <input type="range" id="ext3Rate" min="3" max="8" step="0.1" value="5.5">
+        <div class="range-ticks"><span>3%</span><span>8%</span></div>
+      </div>
+      <div class="slider-row" style="margin-bottom:0;">
+        <div class="slider-label-line"><label for="ext3Fee">Upfront fee (% of balance)</label><span class="slider-value" id="ext3FeeVal">1.5%</span></div>
+        <input type="range" id="ext3Fee" min="0" max="2.5" step="0.25" value="1.5">
+        <div class="range-ticks"><span>0%</span><span>2.5%</span></div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-tile"><div class="k">Payment</div><div class="v" id="ext3Pmt">—</div></div>
+        <div class="stat-tile"><div class="k">Fee ($)</div><div class="v" id="ext3FeeDollar">—</div></div>
+        <div class="stat-tile"><div class="k">Buyer's CoC this stage (ann.)</div><div class="v" id="ext3Coc">—</div></div>
+        <div class="stat-tile"><div class="k">Your position if it stops here</div><div class="v" id="ext3Aftertax">—</div></div>
+        <div class="stat-tile"><div class="k">Cash-equivalent price</div><div class="v" id="ext3CashEquiv">—</div></div>
+        <div class="stat-tile"><div class="k">Your debt at this point</div><div class="v" id="ext3Debt">—</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel headline">
+    <div class="headline-label" id="headlineLabel">Your projected 1.5-year position, after tax</div>
+    <div class="headline-value" id="headlineVal">$0</div>
+    <div class="headline-note" id="headlineNote">at a solved rate of 0.00%</div>
+    <button class="copy-btn" id="copyBtn" type="button">Copy deal summary</button>
+  </div>
+
+  <div class="panel">
+    <div class="stat-grid">
+      <div class="stat-tile"><div class="k">Solved rate</div><div class="v" id="statRate">—</div></div>
+      <div class="stat-tile"><div class="k">Buyer's monthly payment</div><div class="v" id="statPmt">—</div></div>
+      <div class="stat-tile"><div class="k">Your note payment</div><div class="v" id="statSellerPmt">—</div></div>
+      <div class="stat-tile"><div class="k">Your monthly net</div><div class="v" id="statNet">—</div></div>
+      <div class="stat-tile"><div class="k" id="statCumLabel">Cumulative</div><div class="v" id="statCum">—</div></div>
+      <div class="stat-tile"><div class="k">Balloon swing</div><div class="v" id="statSwing">—</div></div>
+      <div class="stat-tile"><div class="k">Your debt at the balloon</div><div class="v" id="statDebtAtBalloon">—</div></div>
+      <div class="stat-tile"><div class="k">Pretax total</div><div class="v" id="statPretax">—</div></div>
+      <div class="stat-tile"><div class="k">Cash invested</div><div class="v" id="statCash">—</div></div>
+      <div class="stat-tile"><div class="k">Your closing credit</div><div class="v" id="statCredit">—</div></div>
+      <div class="stat-tile"><div class="k">Down payment account at balloon</div><div class="v" id="statUpfrontCash">—</div></div>
+      <div class="stat-tile"><div class="k">Cash-equivalent price</div><div class="v" id="statCashEquiv">—</div></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2 class="section">DSCR refinance check</h2>
+    <p class="section-sub">Can the buyer refinance the balance owed at the balloon into a normal DSCR loan? Loan needed = the buyer note's balance at the balloon, above.</p>
+
+    <div class="slider-row" style="margin-top:16px;">
+      <div class="slider-label-line"><label for="refiRate">Refinance rate</label><span class="slider-value" id="refiRateVal">6.20%</span></div>
+      <input type="range" class="refi-slider" id="refiRate" min="6.2" max="9" step="0.05" value="6.2">
+      <div class="range-ticks"><span>6.20% (floor)</span><span>9.00%</span></div>
+    </div>
+
+    <div class="toggle-row">
+      <div class="toggle-text"><span class="t">Refinance loan amortizes over 40 years instead of 30</span><span class="d">Lowers the buyer's required DSCR payment, raising the DSCR ratio for the same rate and loan amount</span></div>
+      <label class="switch warm"><input type="checkbox" id="refiAmYearsToggle"><span class="track"></span><span class="knob"></span></label>
+    </div>
+
+    <div style="text-align:center; margin-top:18px;">
+      <span class="dscr-badge" id="dscrBadge"><span class="dot"></span><span id="dscrBadgeText">—</span></span>
+    </div>
+
+    <div class="stat-grid" style="margin-top:16px;">
+      <div class="stat-tile refi"><div class="k">Loan needed at balloon</div><div class="v" id="statLoanNeeded">—</div></div>
+      <div class="stat-tile refi"><div class="k">80% LTV cap</div><div class="v" id="statLtvCap">—</div></div>
+      <div class="stat-tile refi"><div class="k">LTV shortfall</div><div class="v" id="statLtvShortfall">—</div></div>
+      <div class="stat-tile refi"><div class="k">Monthly P&amp;I at refi</div><div class="v" id="statRefiPmt">—</div></div>
+      <div class="stat-tile refi"><div class="k">Annual debt service</div><div class="v" id="statRefiDS">—</div></div>
+      <div class="stat-tile refi"><div class="k">DSCR @ current NOI</div><div class="v" id="statDscrCurrent">—</div></div>
+      <div class="stat-tile refi"><div class="k">DSCR @ future NOI</div><div class="v" id="statDscrFuture">—</div></div>
+      <div class="stat-tile refi"><div class="k">Rate for 1.00x (future NOI)</div><div class="v" id="statBe100">—</div></div>
+      <div class="stat-tile refi"><div class="k">Rate for 1.10x (future NOI)</div><div class="v" id="statBe110">—</div></div>
+      <div class="stat-tile refi"><div class="k">Rate for 1.20x (future NOI)</div><div class="v" id="statBe120">—</div></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <p class="chart-title">After-tax position vs. down payment</p>
+    <p class="chart-sub">Current price and CoC target held fixed. Marker shows your current down payment.</p>
+    <svg class="chart" id="chartDown" viewBox="0 0 760 220" preserveAspectRatio="xMidYMid meet"></svg>
+  </div>
+
+  <div class="panel">
+    <p class="chart-title">After-tax position vs. purchase price</p>
+    <p class="chart-sub">Current down payment and CoC target held fixed. Marker shows your current price.</p>
+    <svg class="chart" id="chartPrice" viewBox="0 0 760 220" preserveAspectRatio="xMidYMid meet"></svg>
+  </div>
+
+  <div class="panel">
+    <p class="chart-title">DSCR at refinance vs. down payment</p>
+    <p class="chart-sub">At the current refinance rate, amortization, and future NOI. Dashed line is 1.00x — the bare minimum to qualify.</p>
+    <svg class="chart" id="chartDscr" viewBox="0 0 760 220" preserveAspectRatio="xMidYMid meet"></svg>
+  </div>
+
+  <div class="panel">
+    <details class="assumptions">
+      <summary>Model assumptions</summary>
+      <ul>
+        <li>All default inputs and loan constants are illustrative, not taken from any real property.</li>
+        <li>The buyer note rate is solved so that (NOI minus annual debt service) divided by cash invested equals the target cash-on-cash return. If the target is unreachable the solved rate pins near 0%.</li>
+        <li>Seller existing loan: $700,000 at 6.50%, 30-year amortization, reduced by the down payment applied.</li>
+        <li>Closing costs: 2% of price. Depreciation recapture tax: flat $10,000 placeholder. Capital gains tax is not modeled.</li>
+        <li>80% LTV cap is computed against purchase price. Refinance loan amortizes over 30 or 40 years.</li>
+        <li>If the seller keeps the down payment as cash, it is assumed to grow at 10% a year, an aggressive assumption.</li>
+        <li>Up to three chained extensions past the balloon, each with its own rate and fee.</li>
+        <li>Educational model, not lending, tax or investment advice.</li>
+      </ul>
+    </details>
+  </div>
+
+</div>
+
+<script>
+// ---- Finance model ----
+const CLOSING_RATIO = 0.02;
+const SELLER_RATE = 0.065;
+const SELLER_ORIG = 700000;
+const DEP_RECAP_TAX = 10000;
+const SELLER_YEARS = 30;
+
+function cashEquivPrice(aftertax) {
+  return (aftertax + SELLER_ORIG + DEP_RECAP_TAX) / (1 - CLOSING_RATIO);
+}
+function amortPayment(P, annualRate, years) {
+  const i = annualRate / 12;
+  const n = years * 12;
+  if (i <= 0) return P / n;
+  return P * i / (1 - Math.pow(1 + i, -n));
+}
+function balanceAfter(P, annualRate, M, months) {
+  const i = annualRate / 12;
+  let b = P;
+  for (let k = 0; k < months; k++) b = b * (1 + i) - M;
+  return b;
+}
+function solveRateForPayment(P, targetM, years) {
+  let lo = 0.00001, hi = 0.20;
+  for (let it = 0; it < 80; it++) {
+    const mid = (lo + hi) / 2;
+    const M = amortPayment(P, mid, years);
+    if (M < targetM) lo = mid; else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+const DOWN_GROWTH_RATE = 0.10;
+const DOWN_MONTHLY_GROWTH = Math.pow(1 + DOWN_GROWTH_RATE, 1 / 12) - 1;
+function growDownAccount(startBal, monthlyFlow, months) {
+  let bal = startBal;
+  for (let i = 0; i < months; i++) bal = bal * (1 + DOWN_MONTHLY_GROWTH) + monthlyFlow;
+  return bal;
+}
+
+// noi here is the CURRENT NOI — it sizes the buyer's note against the buyer's CoC target.
+function fullCalc(price, down, noi, cocTarget, creditHalfClosing, buyerIO, baseMonths, acqBudget, keepDown, amYears) {
+  baseMonths = baseMonths || 18;
+  acqBudget = acqBudget || 0;
+  amYears = amYears || 30;
+  const closing = price * CLOSING_RATIO;
+  const closingCredit = creditHalfClosing ? closing * 0.5 : 0;
+
+  const buyerNote = price - down;
+  const cashInvested = down + closing - closingCredit + acqBudget;
+  const targetAnnualDS = noi - cocTarget * cashInvested;
+  const targetM = targetAnnualDS / 12;
+
+  let rate, M;
+  if (buyerIO) {
+    rate = (targetM * 12) / buyerNote;
+    M = buyerNote * (rate / 12);
+  } else {
+    rate = solveRateForPayment(buyerNote, targetM, amYears);
+    M = amortPayment(buyerNote, rate, amYears);
+  }
+
+  const netDownToSeller = down - closingCredit;
+  const sellerRecastP = keepDown ? SELLER_ORIG : (SELLER_ORIG - netDownToSeller);
+  const mSeller = sellerRecastP > 0 ? amortPayment(sellerRecastP, SELLER_RATE, SELLER_YEARS) : 0;
+
+  const monthlyNet = M - mSeller;
+  const cum = monthlyNet * baseMonths;
+  const downAccountEnd = keepDown ? growDownAccount(netDownToSeller, monthlyNet, baseMonths) : 0;
+
+  const buyerBalEnd = buyerIO ? buyerNote : balanceAfter(buyerNote, rate, M, baseMonths);
+  const sellerBalEnd = sellerRecastP > 0 ? balanceAfter(sellerRecastP, SELLER_RATE, mSeller, baseMonths) : 0;
+  const balloonSwing = buyerBalEnd - sellerBalEnd;
+
+  const pretax = keepDown ? (downAccountEnd + balloonSwing) : (cum + balloonSwing);
+  const aftertax = pretax - DEP_RECAP_TAX;
+
+  return { closing, closingCredit, netDownToSeller, upfrontCash: downAccountEnd, downAccountEnd,
+           buyerNote, cashInvested, rate, M, mSeller, keepDown, amYears,
+           monthlyNet, cum5yr: cum, balloonSwing, pretax, aftertax, baseMonths,
+           sellerRecastP, buyerBalEnd, sellerBalEnd };
+}
+
+function runExtensions(base, stages, noi) {
+  let bal = base.buyerBalEnd;
+  let cumSoFar = base.monthlyNet * base.baseMonths;
+  let feeSoFar = 0;
+  let downBal = base.downAccountEnd;
+  let monthsSoFar = base.baseMonths;
+  const results = [];
+
+  stages.forEach((stage) => {
+    const fee = bal * stage.feePct;
+    let mExt, balEnd;
+    if (stage.io) {
+      mExt = bal * (stage.rate / 12);
+      balEnd = bal;
+    } else {
+      mExt = amortPayment(bal, stage.rate, base.amYears);
+      balEnd = balanceAfter(bal, stage.rate, mExt, stage.months);
+    }
+
+    const stageMonthlyNet = mExt - base.mSeller;
+    cumSoFar += stageMonthlyNet * stage.months + fee;
+    feeSoFar += fee;
+    if (base.keepDown) downBal = growDownAccount(downBal, stageMonthlyNet, stage.months);
+    monthsSoFar += stage.months;
+
+    const sellerBalNow = base.sellerRecastP > 0 ? balanceAfter(base.sellerRecastP, SELLER_RATE, base.mSeller, monthsSoFar) : 0;
+    const swingNow = balEnd - sellerBalNow;
+    const pretax = base.keepDown ? (downBal + feeSoFar + swingNow) : (cumSoFar + swingNow);
+    const aftertax = pretax - DEP_RECAP_TAX;
+
+    const annualDS = mExt * 12;
+    const buyerCoc = (noi - annualDS) / base.cashInvested;
+
+    results.push({ mExt, fee, aftertax, buyerCoc, months: stage.months, debtAtBalloon: sellerBalNow });
+    bal = balEnd;
+  });
+
+  return results;
+}
+
+// DSCR refinance check: loanNeeded is the buyer's note balance at the balloon.
+function refiCheck(loanNeeded, price, currentNOI, futureNOI, refiRate, refiAmYears) {
+  const ltvCap = 0.80 * price;
+  const ltvShortfall = Math.max(0, loanNeeded - ltvCap);
+  const annualDS = amortPayment(loanNeeded, refiRate, refiAmYears) * 12;
+  const monthlyPI = annualDS / 12;
+  const dscrCurrent = annualDS > 0 ? currentNOI / annualDS : 0;
+  const dscrFuture = annualDS > 0 ? futureNOI / annualDS : 0;
+
+  function breakevenRate(target, noi) {
+    let lo = 0.001, hi = 0.20;
+    for (let it = 0; it < 80; it++) {
+      const mid = (lo + hi) / 2;
+      const ds = amortPayment(loanNeeded, mid, refiAmYears) * 12;
+      const d = noi / ds;
+      if (d < target) hi = mid; else lo = mid;
+    }
+    return lo;
+  }
+
+  return { ltvCap, ltvShortfall, annualDS, monthlyPI, dscrCurrent, dscrFuture,
+    be100: breakevenRate(1.00, futureNOI), be110: breakevenRate(1.10, futureNOI), be120: breakevenRate(1.20, futureNOI) };
+}
+
+// ---- Formatting ----
+const fmt$ = (v) => {
+  const neg = v < 0;
+  const abs = Math.abs(Math.round(v));
+  return (neg ? "-$" : "$") + abs.toLocaleString("en-US");
+};
+const fmt$2 = (v) => {
+  const neg = v < 0;
+  const abs = Math.abs(v);
+  return (neg ? "-$" : "$") + abs.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+};
+const fmtPct = (v) => (v * 100).toFixed(2) + "%";
+const fmtX = (v) => v.toFixed(2) + "x";
+
+// ---- Elements ----
+const priceEl = document.getElementById("price");
+const downEl = document.getElementById("down");
+const currentNoiEl = document.getElementById("currentNoi");
+const futureNoiEl = document.getElementById("futureNoi");
+const cocEl = document.getElementById("coc");
+const priceVal = document.getElementById("priceVal");
+const downVal = document.getElementById("downVal");
+const currentNoiVal = document.getElementById("currentNoiVal");
+const futureNoiVal = document.getElementById("futureNoiVal");
+const cocVal = document.getElementById("cocVal");
+const cocDollar = document.getElementById("cocDollar");
+
+const headlineVal = document.getElementById("headlineVal");
+const headlineNote = document.getElementById("headlineNote");
+const copyBtn = document.getElementById("copyBtn");
+let lastState = null;
+const statRate = document.getElementById("statRate");
+const statPmt = document.getElementById("statPmt");
+const statSellerPmt = document.getElementById("statSellerPmt");
+const statNet = document.getElementById("statNet");
+const statCum = document.getElementById("statCum");
+const statSwing = document.getElementById("statSwing");
+const statDebtAtBalloon = document.getElementById("statDebtAtBalloon");
+const statPretax = document.getElementById("statPretax");
+const statCash = document.getElementById("statCash");
+const statCredit = document.getElementById("statCredit");
+const statUpfrontCash = document.getElementById("statUpfrontCash");
+const statCashEquiv = document.getElementById("statCashEquiv");
+const creditToggle = document.getElementById("creditToggle");
+const ioToggle = document.getElementById("ioToggle");
+const amYearsToggle = document.getElementById("amYearsToggle");
+const acqToggle = document.getElementById("acqToggle");
+const keepDownToggle = document.getElementById("keepDownToggle");
+const balloonEl = document.getElementById("balloon");
+const balloonVal = document.getElementById("balloonVal");
+const headlineLabel = document.getElementById("headlineLabel");
+const statCumLabel = document.getElementById("statCumLabel");
+
+const refiRateEl = document.getElementById("refiRate");
+const refiRateVal = document.getElementById("refiRateVal");
+const refiAmYearsToggle = document.getElementById("refiAmYearsToggle");
+const dscrBadge = document.getElementById("dscrBadge");
+const dscrBadgeText = document.getElementById("dscrBadgeText");
+const statLoanNeeded = document.getElementById("statLoanNeeded");
+const statLtvCap = document.getElementById("statLtvCap");
+const statLtvShortfall = document.getElementById("statLtvShortfall");
+const statRefiPmt = document.getElementById("statRefiPmt");
+const statRefiDS = document.getElementById("statRefiDS");
+const statDscrCurrent = document.getElementById("statDscrCurrent");
+const statDscrFuture = document.getElementById("statDscrFuture");
+const statBe100 = document.getElementById("statBe100");
+const statBe110 = document.getElementById("statBe110");
+const statBe120 = document.getElementById("statBe120");
+
+const extStages = [1, 2, 3].map((n) => ({
+  n,
+  panel: document.getElementById(`extPanel${n}`),
+  toggle: document.getElementById(`ext${n}Toggle`),
+  controls: document.getElementById(`ext${n}Controls`),
+  ioEl: document.getElementById(`ext${n}Io`),
+  halfEl: document.getElementById(`ext${n}Half`),
+  rateEl: document.getElementById(`ext${n}Rate`),
+  rateVal: document.getElementById(`ext${n}RateVal`),
+  feeEl: document.getElementById(`ext${n}Fee`),
+  feeVal: document.getElementById(`ext${n}FeeVal`),
+  statPmt: document.getElementById(`ext${n}Pmt`),
+  statFeeDollar: document.getElementById(`ext${n}FeeDollar`),
+  statCoc: document.getElementById(`ext${n}Coc`),
+  statAftertax: document.getElementById(`ext${n}Aftertax`),
+  statCashEquiv: document.getElementById(`ext${n}CashEquiv`),
+  statDebt: document.getElementById(`ext${n}Debt`),
+}));
+
+function getTheme() {
+  const cs = getComputedStyle(document.documentElement);
+  return {
+    accent: cs.getPropertyValue("--accent").trim(),
+    accentSoft: cs.getPropertyValue("--accent-soft").trim(),
+    warm: cs.getPropertyValue("--warm").trim(),
+    warmSoft: cs.getPropertyValue("--warm-soft").trim(),
+    neg: cs.getPropertyValue("--neg").trim(),
+    negSoft: cs.getPropertyValue("--neg-soft").trim(),
+    border: cs.getPropertyValue("--border").trim(),
+    fgMuted: cs.getPropertyValue("--fg-muted").trim(),
+    surface: cs.getPropertyValue("--surface").trim(),
+  };
+}
+
+function renderChart(svgEl, xs, ys, currentX, currentY, xFormatter, opts) {
+  opts = opts || {};
+  const refY = opts.refY !== undefined ? opts.refY : 0;
+  const fillClass = opts.fillClass || (currentY >= refY ? "curve-pos-fill" : "curve-neg-fill");
+  const lineClass = opts.lineClass || "curve-pos";
+  const markerGoodColor = opts.markerGoodColor;
+  const markerBadColor = opts.markerBadColor;
+
+  const W = 760, H = 220;
+  const padL = 60, padR = 16, padT = 14, padB = 28;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+
+  const xMin = xs[0], xMax = xs[xs.length - 1];
+  const yMin = Math.min(...ys, currentY, refY);
+  const yMax = Math.max(...ys, currentY, refY);
+  const yPad = (yMax - yMin) * 0.08 || 1000;
+  const yLo = yMin - yPad, yHi = yMax + yPad;
+
+  const xScale = (x) => padL + ((x - xMin) / (xMax - xMin)) * plotW;
+  const yScale = (y) => padT + (1 - (y - yLo) / (yHi - yLo)) * plotH;
+
+  const theme = getTheme();
+  const refYpx = yScale(refY);
+
+  let path = "";
+  xs.forEach((x, idx) => {
+    const px = xScale(x), py = yScale(ys[idx]);
+    path += (idx === 0 ? "M" : "L") + px.toFixed(1) + "," + py.toFixed(1) + " ";
+  });
+
+  let areaPath = path + ("L" + xScale(xMax).toFixed(1) + "," + refYpx.toFixed(1) + " ") +
+                 ("L" + xScale(xMin).toFixed(1) + "," + refYpx.toFixed(1) + " Z");
+
+  const curX = xScale(currentX), curY = yScale(currentY);
+
+  const yGridCount = 4;
+  let gridLines = "";
+  let yLabels = "";
+  for (let g = 0; g <= yGridCount; g++) {
+    const yv = yLo + (yHi - yLo) * (g / yGridCount);
+    const py = yScale(yv);
+    gridLines += `<line class="grid-line" x1="${padL}" y1="${py.toFixed(1)}" x2="${W - padR}" y2="${py.toFixed(1)}" />`;
+    yLabels += `<text class="axis-label" x="${padL - 8}" y="${(py + 3).toFixed(1)}" text-anchor="end">${opts.yFormatter ? opts.yFormatter(yv) : fmt$(yv)}</text>`;
+  }
+
+  const xLabels = `<text class="axis-label" x="${padL}" y="${H - 8}" text-anchor="start">${xFormatter(xMin)}</text>` +
+                   `<text class="axis-label" x="${(W - padR)}" y="${H - 8}" text-anchor="end">${xFormatter(xMax)}</text>` +
+                   `<text class="axis-label" x="${curX.toFixed(1)}" y="${H - 8}" text-anchor="middle" font-weight="700">${xFormatter(currentX)}</text>`;
+
+  const markerColor = currentY >= refY ? (markerGoodColor || theme.accent) : (markerBadColor || theme.neg);
+
+  svgEl.innerHTML = `
+    ${gridLines}
+    <line class="zero-line" x1="${padL}" y1="${refYpx.toFixed(1)}" x2="${W - padR}" y2="${refYpx.toFixed(1)}" />
+    <path class="${fillClass}" d="${areaPath}" opacity="0.5" />
+    <path class="${lineClass}" d="${path}" />
+    <line class="marker-line" x1="${curX.toFixed(1)}" y1="${padT}" x2="${curX.toFixed(1)}" y2="${(H - padB).toFixed(1)}" stroke="${markerColor}" />
+    <circle class="marker-dot" cx="${curX.toFixed(1)}" cy="${curY.toFixed(1)}" r="6" stroke="${markerColor}" />
+    ${yLabels}
+    ${xLabels}
+  `;
+}
+
+function update() {
+  const price = parseFloat(priceEl.value);
+  const down = parseFloat(downEl.value);
+  const currentNoi = parseFloat(currentNoiEl.value);
+  const futureNoi = parseFloat(futureNoiEl.value);
+  const cocPct = parseFloat(cocEl.value);
+  const coc = cocPct / 100;
+  const creditHalf = creditToggle.checked;
+  const buyerIO = ioToggle.checked;
+  const amYears = amYearsToggle.checked ? 40 : 30;
+  const acqOn = acqToggle.checked;
+  const acqBudget = acqOn ? 25000 : 0;
+  const keepDown = keepDownToggle.checked;
+  const balloonYears = parseFloat(balloonEl.value);
+  const baseMonths = Math.round(balloonYears * 12);
+
+  priceVal.textContent = fmt$(price);
+  downVal.textContent = fmt$(down);
+  currentNoiVal.textContent = fmt$(currentNoi);
+  futureNoiVal.textContent = fmt$(futureNoi);
+  cocVal.textContent = cocPct.toFixed(1) + "%";
+  balloonVal.textContent = balloonYears + (balloonYears === 1 ? " year" : " years");
+
+  const r = fullCalc(price, down, currentNoi, coc, creditHalf, buyerIO, baseMonths, acqBudget, keepDown, amYears);
+  cocDollar.textContent = `(= ${fmt$(coc * r.cashInvested)}/yr on ${fmt$(r.cashInvested)} invested)`;
+
+  const isPos = r.aftertax >= 0;
+  headlineLabel.textContent = `Your projected ${balloonYears}-year position, after tax`;
+  headlineVal.textContent = fmt$(r.aftertax);
+  headlineVal.className = "headline-value " + (isPos ? "pos" : "neg");
+  headlineNote.textContent = `at a solved rate of ${fmtPct(r.rate)}, ${fmt$2(r.M)}/mo to you (${buyerIO ? "interest-only" : amYears + "-year amortization"})`;
+
+  statRate.textContent = fmtPct(r.rate);
+  statPmt.textContent = fmt$2(r.M) + "/mo";
+  statSellerPmt.textContent = fmt$2(r.mSeller) + "/mo";
+  statNet.textContent = fmt$2(r.monthlyNet) + "/mo";
+  statNet.className = "v" + (r.monthlyNet < 0 ? " neg" : " pos-accent");
+  statCumLabel.textContent = balloonYears + "-yr cumulative" + (keepDown ? " (nominal, pre-growth)" : "");
+  statCum.textContent = fmt$(r.cum5yr);
+  statCum.className = "v" + (r.cum5yr < 0 ? " neg" : " pos-accent");
+  statSwing.textContent = fmt$(r.balloonSwing);
+  statSwing.className = "v pos-accent";
+  statDebtAtBalloon.textContent = fmt$(r.sellerBalEnd);
+  statPretax.textContent = fmt$(r.pretax);
+  statPretax.className = "v" + (r.pretax < 0 ? " neg" : " pos-accent");
+  statCash.textContent = fmt$(r.cashInvested);
+  statCredit.textContent = r.closingCredit > 0 ? "-" + fmt$(r.closingCredit) : fmt$(0);
+  statCredit.className = "v" + (r.closingCredit > 0 ? " neg" : "");
+  statUpfrontCash.textContent = fmt$(r.upfrontCash);
+  statUpfrontCash.className = "v" + (r.upfrontCash > 0 ? " pos-accent" : "");
+  statCashEquiv.textContent = fmt$(cashEquivPrice(r.aftertax));
+
+  // --- DSCR refinance check ---
+  const refiRate = parseFloat(refiRateEl.value) / 100;
+  const refiAmYears = refiAmYearsToggle.checked ? 40 : 30;
+  refiRateVal.textContent = (refiRate * 100).toFixed(2) + "%";
+
+  const rc = refiCheck(r.buyerBalEnd, price, currentNoi, futureNoi, refiRate, refiAmYears);
+  statLoanNeeded.textContent = fmt$(r.buyerBalEnd);
+  statLtvCap.textContent = fmt$(rc.ltvCap);
+  statLtvShortfall.textContent = fmt$(rc.ltvShortfall);
+  statLtvShortfall.className = "v" + (rc.ltvShortfall > 0 ? " neg" : " pos-accent");
+  statRefiPmt.textContent = fmt$2(rc.monthlyPI) + "/mo";
+  statRefiDS.textContent = fmt$(rc.annualDS) + "/yr";
+  statDscrCurrent.textContent = fmtX(rc.dscrCurrent);
+  statDscrCurrent.className = "v" + (rc.dscrCurrent >= 1.1 ? " pos-accent" : rc.dscrCurrent >= 1.0 ? " warn" : " neg");
+  statDscrFuture.textContent = fmtX(rc.dscrFuture);
+  statDscrFuture.className = "v" + (rc.dscrFuture >= 1.1 ? " pos-accent" : rc.dscrFuture >= 1.0 ? " warn" : " neg");
+  statBe100.textContent = fmtPct(rc.be100);
+  statBe110.textContent = fmtPct(rc.be110);
+  statBe120.textContent = fmtPct(rc.be120);
+
+  let badgeClass = "bad", badgeText = "Below 1.00x at future NOI — would not qualify at this rate";
+  if (rc.dscrFuture >= 1.2) { badgeClass = "good"; badgeText = `${fmtX(rc.dscrFuture)} DSCR — comfortably fundable`; }
+  else if (rc.dscrFuture >= 1.1) { badgeClass = "good"; badgeText = `${fmtX(rc.dscrFuture)} DSCR — solidly fundable`; }
+  else if (rc.dscrFuture >= 1.0) { badgeClass = "caution"; badgeText = `${fmtX(rc.dscrFuture)} DSCR — fundable, thin margin`; }
+  dscrBadge.className = "dscr-badge " + badgeClass;
+  dscrBadgeText.textContent = badgeText;
+
+  // Extension chain
+  if (!extStages[0].toggle.checked && extStages[1].toggle.checked) extStages[1].toggle.checked = false;
+  if (!extStages[1].toggle.checked && extStages[2].toggle.checked) extStages[2].toggle.checked = false;
+  extStages[1].panel.hidden = !extStages[0].toggle.checked;
+  extStages[2].panel.hidden = !extStages[1].toggle.checked;
+
+  const activeStages = [];
+  extStages.forEach((stage) => {
+    const on = stage.toggle.checked;
+    stage.controls.hidden = !on;
+    if (on) {
+      const ratePct = parseFloat(stage.rateEl.value);
+      const feePct = parseFloat(stage.feeEl.value);
+      stage.rateVal.textContent = ratePct.toFixed(2) + "%";
+      stage.feeVal.textContent = feePct.toFixed(2) + "%";
+      activeStages.push({ rate: ratePct / 100, feePct: feePct / 100, io: stage.ioEl.checked,
+                           months: stage.halfEl.checked ? 6 : 12, ref: stage });
+    }
+  });
+
+  if (activeStages.length) {
+    const results = runExtensions(r, activeStages, currentNoi);
+    results.forEach((res, idx) => {
+      const stage = activeStages[idx].ref;
+      stage.statPmt.textContent = fmt$2(res.mExt) + "/mo";
+      stage.statFeeDollar.textContent = fmt$(res.fee);
+      stage.statCoc.textContent = fmtPct(res.buyerCoc);
+      stage.statCoc.className = "v" + (res.buyerCoc < 0 ? " neg" : " pos-accent");
+      stage.statAftertax.textContent = fmt$(res.aftertax);
+      stage.statAftertax.className = "v" + (res.aftertax < 0 ? " neg" : " pos-accent");
+      stage.statCashEquiv.textContent = fmt$(cashEquivPrice(res.aftertax));
+      stage.statDebt.textContent = fmt$(res.debtAtBalloon);
+    });
+  }
+
+  // Chart 1: aftertax vs down payment
+  const downXs = [], downYs = [];
+  const downMin = parseFloat(downEl.min), downMax = parseFloat(downEl.max);
+  const steps = 40;
+  for (let s = 0; s <= steps; s++) {
+    const d = downMin + (downMax - downMin) * (s / steps);
+    downXs.push(d);
+    downYs.push(fullCalc(price, d, currentNoi, coc, creditHalf, buyerIO, baseMonths, acqBudget, keepDown, amYears).aftertax);
+  }
+  renderChart(document.getElementById("chartDown"), downXs, downYs, down, r.aftertax, (v) => fmt$(v));
+
+  // Chart 2: aftertax vs purchase price
+  const priceXs = [], priceYs = [];
+  const priceMin = parseFloat(priceEl.min), priceMax = parseFloat(priceEl.max);
+  for (let s = 0; s <= steps; s++) {
+    const p = priceMin + (priceMax - priceMin) * (s / steps);
+    priceXs.push(p);
+    priceYs.push(fullCalc(p, down, currentNoi, coc, creditHalf, buyerIO, baseMonths, acqBudget, keepDown, amYears).aftertax);
+  }
+  renderChart(document.getElementById("chartPrice"), priceXs, priceYs, price, r.aftertax, (v) => fmt$(v));
+
+  // Chart 3: DSCR at refinance vs down payment
+  const dscrXs = [], dscrYs = [];
+  for (let s = 0; s <= steps; s++) {
+    const d = downMin + (downMax - downMin) * (s / steps);
+    const rr = fullCalc(price, d, currentNoi, coc, creditHalf, buyerIO, baseMonths, acqBudget, keepDown, amYears);
+    const rcc = refiCheck(rr.buyerBalEnd, price, currentNoi, futureNoi, refiRate, refiAmYears);
+    dscrXs.push(d);
+    dscrYs.push(rcc.dscrFuture);
+  }
+  renderChart(document.getElementById("chartDscr"), dscrXs, dscrYs, down, rc.dscrFuture, (v) => fmt$(v), {
+    refY: 1.0,
+    yFormatter: (v) => v.toFixed(2) + "x",
+    fillClass: "curve-dscr-fill",
+    lineClass: "curve-dscr",
+    markerGoodColor: getTheme().warm,
+    markerBadColor: getTheme().neg,
+  });
+
+  lastState = { price, down, currentNoi, futureNoi, cocPct, balloonYears, buyerIO, amYears, creditHalf, acqOn, keepDown, refiRate, refiAmYears, r, rc };
+}
+
+function buildSummaryText(s) {
+  if (!s) return "";
+  const { price, down, currentNoi, futureNoi, cocPct, balloonYears, buyerIO, amYears, creditHalf, acqOn, keepDown, refiRate, refiAmYears, r, rc } = s;
+  const amortLine = buyerIO ? "Interest-only (no principal retired before the balloon)" : `${amYears}-year amortization`;
+  const lines = [
+    "DEAL + REFINANCE SUMMARY",
+    `Asking price: ${fmt$(price)}`,
+    `Down payment: ${fmt$(down)}`,
+    `Current NOI (sizes the buyer note): ${fmt$(currentNoi)}`,
+    `Future / pro forma NOI (sizes the refi check): ${fmt$(futureNoi)}`,
+    `Buyer's target cash-on-cash: ${cocPct.toFixed(1)}%`,
+    `Balloon term: ${balloonYears} year${balloonYears === 1 ? "" : "s"}`,
+    `Solved rate: ${fmtPct(r.rate)} (${fmt$2(r.M)}/mo)`,
+    `Buyer's note structure: ${amortLine}`,
+    `Seller covers half of closing costs: ${creditHalf ? "Yes" : "No"}`,
+    `Buyer's $25,000 improvement budget counted: ${acqOn ? "Yes" : "No"}`,
+    `Down payment kept as cash instead of refinancing your note: ${keepDown ? "Yes" : "No"}`,
+    `Your note payment: ${fmt$2(r.mSeller)}/mo`,
+    `Your monthly net: ${fmt$2(r.monthlyNet)}/mo`,
+    `Balloon swing: ${fmt$(r.balloonSwing)}`,
+    `Your projected position, after tax: ${fmt$(r.aftertax)}`,
+    "",
+    `Refinance rate assumed: ${fmtPct(refiRate)}  (${refiAmYears}-year amortization)`,
+    `Loan needed at balloon: ${fmt$(r.buyerBalEnd)}`,
+    `80% LTV cap: ${fmt$(rc.ltvCap)}  |  shortfall: ${fmt$(rc.ltvShortfall)}`,
+    `DSCR @ current NOI: ${fmtX(rc.dscrCurrent)}  |  DSCR @ future NOI: ${fmtX(rc.dscrFuture)}`,
+    `Rate needed for 1.00x / 1.10x / 1.20x (future NOI): ${fmtPct(rc.be100)} / ${fmtPct(rc.be110)} / ${fmtPct(rc.be120)}`,
+  ];
+  return lines.join("\n");
+}
+
+copyBtn.addEventListener("click", async () => {
+  const text = buildSummaryText(lastState);
+  let ok = false;
+  try {
+    await navigator.clipboard.writeText(text);
+    ok = true;
+  } catch (e) {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+    } catch (e2) { ok = false; }
+  }
+  copyBtn.textContent = ok ? "Copied!" : "Copy failed";
+  setTimeout(() => { copyBtn.textContent = "Copy deal summary"; }, 1600);
+});
+
+[priceEl, downEl, currentNoiEl, futureNoiEl, cocEl, balloonEl, refiRateEl].forEach((el) => el.addEventListener("input", update));
+[creditToggle, ioToggle, amYearsToggle, acqToggle, keepDownToggle, refiAmYearsToggle].forEach((el) => el.addEventListener("change", update));
+extStages.forEach((stage) => {
+  stage.toggle.addEventListener("change", update);
+  stage.ioEl.addEventListener("change", update);
+  stage.halfEl.addEventListener("change", update);
+  stage.rateEl.addEventListener("input", update);
+  stage.feeEl.addEventListener("input", update);
+});
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", update);
+
+window.claude?.hot?.ready ? window.claude.hot.ready(update) : update();
+</script>
+
+</body></html>
